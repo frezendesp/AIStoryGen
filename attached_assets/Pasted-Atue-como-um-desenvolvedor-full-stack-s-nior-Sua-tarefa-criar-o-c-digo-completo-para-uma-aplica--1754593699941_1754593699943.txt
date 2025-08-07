@@ -1,0 +1,53 @@
+Atue como um desenvolvedor full-stack sênior. Sua tarefa é criar o código completo para uma aplicação web simples que funcionará como um portal para o departamento de RH gerenciar usuários no Active Directory (AD).
+
+A aplicação deve ser construída com a seguinte stack de tecnologia:
+
+Backend: Python com o framework Flask.
+
+Comunicação com AD: Biblioteca ldap3.
+
+Frontend: Uma única página HTML, estilizada com Bootstrap 5 para uma aparência limpa, e usando HTMX para realizar as ações sem recarregar a página.
+
+Requisitos Funcionais da Página:
+
+Campo de Busca:
+
+Um campo de texto para buscar um usuário pelo seu login (sAMAccountName).
+
+Exibição de Dados do Usuário:
+
+Após a busca, a página deve exibir as seguintes informações do usuário encontrado:
+
+Nome Completo (displayName)
+
+E-mail (mail)
+
+Status da Conta (exibir "Habilitada" ou "Desabilitada")
+
+Ações Disponíveis:
+
+Bloqueio/Desbloqueio: Um único botão que permita alternar o estado da conta. Se a conta estiver habilitada, o botão deve mostrar "Desabilitar Usuário". Se estiver desabilitada, deve mostrar "Habilitar Usuário".
+
+Gerenciamento de Grupos:
+
+Listar os grupos de distribuição dos quais o usuário é membro.
+
+Ao lado de cada grupo na lista, deve haver um botão "Remover" para tirar o usuário daquele grupo.
+
+Abaixo da lista, um campo de texto e um botão "Adicionar ao Grupo" para incluir o usuário em um novo grupo.
+
+Estrutura e Boas Práticas de Código:
+
+Configuração Centralizada: As configurações de conexão com o Active Directory (servidor, porta, usuário de serviço, senha e base de busca) NÃO devem estar no código principal. Use placeholders ou carregue-as de variáveis de ambiente. Adicione comentários claros indicando onde o usuário final deve inserir suas credenciais. Ex: AD_SERVER = 'seu_dc.dominio.local'.
+
+Feedback ao Usuário: Após cada ação (desabilitar, adicionar a grupo, etc.), a página deve exibir uma mensagem de sucesso ou erro clara e concisa (ex: "Usuário João da Silva foi desabilitado.").
+
+Segurança: O código deve usar uma conexão segura (LDAP sobre SSL/TLS, se possível) e fechar a conexão com o AD após cada operação.
+
+Estrutura de Arquivos: Organize o código nos seguintes arquivos:
+
+main.py ou app.py: Contendo toda a lógica do Flask e as funções de interação com o AD.
+
+templates/index.html: O arquivo HTML com a estrutura da página, formulários e lógica do HTMX.
+
+requirements.txt: Listando todas as dependências Python (Flask, ldap3, python-dotenv).

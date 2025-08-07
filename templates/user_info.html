@@ -1,0 +1,141 @@
+{% if user %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-user-circle me-2"></i>
+            Informações do Usuário
+        </h5>
+        <span class="badge {{ 'bg-success' if not user.isDisabled else 'bg-danger' }} fs-6">
+            {{ user.status }}
+        </span>
+    </div>
+    <div class="card-body">
+        {% if message %}
+        <div class="alert alert-{{ message_type or 'info' }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+
+        <!-- User Basic Info -->
+        <div class="user-info-section">
+            <h6 class="text-primary mb-3">
+                <i class="fas fa-info-circle me-2"></i>
+                Dados Básicos
+            </h6>
+            <div class="row">
+                <div class="col-md-6">
+                    <strong>Nome Completo:</strong><br>
+                    <span class="text-light">{{ user.displayName }}</span>
+                </div>
+                <div class="col-md-6">
+                    <strong>E-mail:</strong><br>
+                    <span class="text-light">{{ user.mail }}</span>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <strong>Login:</strong><br>
+                    <span class="text-light">{{ user.samAccountName }}</span>
+                </div>
+                <div class="col-md-6">
+                    <strong>Status da Conta:</strong><br>
+                    <span class="{{ 'status-enabled' if not user.isDisabled else 'status-disabled' }}">
+                        <i class="fas {{ 'fa-check-circle' if not user.isDisabled else 'fa-times-circle' }} me-1"></i>
+                        {{ user.status }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Actions -->
+        <div class="user-info-section">
+            <h6 class="text-primary mb-3">
+                <i class="fas fa-cogs me-2"></i>
+                Ações da Conta
+            </h6>
+            <form hx-post="/toggle_account" 
+                  hx-target="#user-results" 
+                  hx-indicator="#toggle-loading"
+                  hx-confirm="Tem certeza que deseja {{ 'habilitar' if user.isDisabled else 'desabilitar' }} este usuário?">
+                <input type="hidden" name="user_dn" value="{{ user.distinguishedName }}">
+                <input type="hidden" name="is_disabled" value="{{ user.isDisabled|lower }}">
+                <input type="hidden" name="samaccountname" value="{{ user.samAccountName }}">
+                <button type="submit" class="btn {{ 'btn-success' if user.isDisabled else 'btn-warning' }}">
+                    <span id="toggle-loading" class="htmx-indicator spinner-border spinner-border-sm me-2"></span>
+                    <i class="fas {{ 'fa-user-check' if user.isDisabled else 'fa-user-times' }} me-2"></i>
+                    {{ 'Habilitar Usuário' if user.isDisabled else 'Desabilitar Usuário' }}
+                </button>
+            </form>
+        </div>
+
+        <!-- Group Management -->
+        <div class="user-info-section">
+            <h6 class="text-primary mb-3">
+                <i class="fas fa-users me-2"></i>
+                Gerenciamento de Grupos
+            </h6>
+            
+            <!-- Current Groups -->
+            <div class="mb-4">
+                <strong class="d-block mb-3">Grupos Atuais:</strong>
+                {% if user.groups %}
+                    {% for group in user.groups %}
+                    <div class="group-item">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-users text-muted me-2"></i>
+                            <span>{{ group.name }}</span>
+                        </div>
+                        <form hx-post="/remove_from_group" 
+                              hx-target="#user-results" 
+                              hx-indicator="#remove-loading-{{ loop.index }}"
+                              hx-confirm="Tem certeza que deseja remover o usuário do grupo '{{ group.name }}'?"
+                              class="d-inline">
+                            <input type="hidden" name="user_dn" value="{{ user.distinguishedName }}">
+                            <input type="hidden" name="group_dn" value="{{ group.dn }}">
+                            <input type="hidden" name="samaccountname" value="{{ user.samAccountName }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <span id="remove-loading-{{ loop.index }}" class="htmx-indicator spinner-border spinner-border-sm me-1"></span>
+                                <i class="fas fa-times"></i>
+                                Remover
+                            </button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-muted text-center py-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Usuário não pertence a nenhum grupo
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Add to Group -->
+            <div class="border-top pt-3">
+                <strong class="d-block mb-3">Adicionar a Novo Grupo:</strong>
+                <form hx-post="/add_to_group" 
+                      hx-target="#user-results" 
+                      hx-indicator="#add-loading">
+                    <input type="hidden" name="user_dn" value="{{ user.distinguishedName }}">
+                    <input type="hidden" name="samaccountname" value="{{ user.samAccountName }}">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-plus"></i>
+                        </span>
+                        <input type="text" 
+                               class="form-control" 
+                               name="group_name" 
+                               placeholder="Nome do grupo" 
+                               required
+                               autocomplete="off">
+                        <button type="submit" class="btn btn-success">
+                            <span id="add-loading" class="htmx-indicator spinner-border spinner-border-sm me-2"></span>
+                            Adicionar ao Grupo
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
